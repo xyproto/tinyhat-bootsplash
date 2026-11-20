@@ -30,7 +30,7 @@ else
 		echo "tinyhat-bootsplash-activate: $1 is not a built animation" >&2
 		exit 1
 	}
-	got=$(head -c 4 /dev/zero | timeout 3 "$1" 2>/dev/null | head -c 4096 | wc -c)
+	got=$(head -c 4 /dev/zero | timeout 3 "$1" boot 2>/dev/null | head -c 4096 | wc -c)
 	[ "$got" = 4096 ] || {
 		echo "tinyhat-bootsplash-activate: $1 did not draw a frame within 3 seconds" >&2
 		exit 1

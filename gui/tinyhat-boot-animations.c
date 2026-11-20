@@ -367,10 +367,15 @@ static void build_done(GObject *src, GAsyncResult *res, gpointer data)
 		g_error_free(err);
 	} else if (!g_subprocess_get_successful(p)) {
 		char **lines = g_strsplit(out ? out : "", "\n", -1);
-		const char *msg = "";
-		for (int i = 0; lines[i]; i++)
-			if (strstr(lines[i], "error"))
+		const char *msg = "", *last = "";
+		for (int i = 0; lines[i]; i++) {
+			if (!*msg && strstr(lines[i], "error"))
 				msg = lines[i];
+			if (*g_strstrip(lines[i]))
+				last = lines[i];
+		}
+		if (!*msg)
+			msg = last;
 		status("Building %s failed: %s", j->name, msg);
 		g_strfreev(lines);
 	} else {
@@ -384,8 +389,10 @@ static void build_done(GObject *src, GAsyncResult *res, gpointer data)
 static void build(const char *name, const char *dir)
 {
 	GError *err = NULL;
+	char *runtime = g_strconcat("RUNTIME=", data_dir(), "/runtime", NULL);
 	GSubprocess *p = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_MERGE, &err, "make",
-					  "-C", dir, NULL);
+					  "-C", dir, runtime, NULL);
+	g_free(runtime);
 	if (!p) {
 		status("Could not run make: %s", err->message);
 		g_error_free(err);
